@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h1 class="h3 mb-1">Dr. {{ doctor.user.get_full_name }}</h1>
+                    <p class="text-primary fw-bold mb-3">{{ doctor.specialization }}</p>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Experience:</strong> {{ doctor.experience_years }}+ years</p>
+                            <p><strong>Consultation Fee:</strong> Rs. {{ doctor.consultation_fee }}</p>
+                            <p><strong>Phone:</strong> {{ doctor.phone|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Average Rating:</strong> <span class="badge bg-warning">★ {{ average_rating|floatformat:1 }}</span></p>
+                            <p><strong>Total Appointments:</strong> {{ total_appointments }}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-success">Available</span></p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Qualifications</h5>
+                        <p>{{ doctor.qualifications|linebreaks }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>About</h5>
+                        <p>{{ doctor.bio|linebreaks }}</p>
+                    </div>
+
+                    <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg">Book Appointment</a>
+                </div>
+            </div>
+
+            {% if ratings %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Patient Reviews ({{ ratings.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% for rating in ratings %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="mb-1"><strong>{{ rating.patient.user.get_full_name }}</strong></p>
+                                <small class="text-muted">{{ rating.created_at|date:"M d, Y" }}</small>
+                            </div>
+                            <span class="badge bg-warning">★ {{ rating.rating }}/5</span>
+                        </div>
+                        {% if rating.review %}
+                        <p class="mt-2 mb-0">{{ rating.review }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">No reviews yet. Be the first to review!</div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'book_appointment' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="icon">📅</i> Book Appointment
+                    </a>
+                    <button class="btn btn-outline-secondary w-100" onclick="shareProfile()">
+                        <i class="icon">📤</i> Share Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareProfile() {
+    const text = `Check out Dr. {{ doctor.user.get_full_name }} - {{ doctor.specialization }}`;
+    const url = window.location.href;
+    if (navigator.share) {
+        navigator.share({title: 'Doctor Profile', text: text, url: url});
+    } else {
+        alert('Profile URL: ' + url);
+    }
+}
+</script>
+{% endblock %}

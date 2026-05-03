@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3>Patient Profile</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">First Name</label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Last Name</label>
+                                {{ form.last_name }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email</label>
+                            {{ form.email }}
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Date of Birth</label>
+                                {{ form.date_of_birth }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Blood Group</label>
+                                {{ form.blood_group }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Phone</label>
+                            {{ form.phone }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Address</label>
+                            {{ form.address }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Allergies</label>
+                            {{ form.allergies }}
+                            <small class="text-muted d-block mt-2">List any allergies separated by commas</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Medical History</label>
+                            {{ form.medical_history }}
+                            <small class="text-muted d-block mt-2">Include past surgeries, conditions, medications</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5>Health Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Blood Group:</strong> {{ patient.blood_group }}</p>
+                    <p><strong>Age:</strong> {% if patient.date_of_birth %}{{ patient.date_of_birth|date:"Y" }}{% else %}Not set{% endif %}</p>
+                    <hr>
+                    <a href="{% url 'medical_records' %}" class="btn btn-sm btn-outline-primary w-100">View Medical Records</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

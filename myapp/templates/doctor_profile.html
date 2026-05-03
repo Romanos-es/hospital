@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3>Doctor Profile</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">First Name</label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Last Name</label>
+                                {{ form.last_name }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email</label>
+                                {{ form.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Phone</label>
+                                {{ form.phone }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Specialization</label>
+                                {{ form.specialization }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Consultation Fee (Rs.)</label>
+                                {{ form.consultation_fee }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Years of Experience</label>
+                                {{ form.experience_years }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Qualifications</label>
+                            {{ form.qualifications }}
+                            <small class="text-muted d-block mt-2">e.g., MBBS, MD, FRCS</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Biography</label>
+                            {{ form.bio }}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5>Profile Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stat-item mb-3">
+                        <small class="text-muted">Average Rating</small>
+                        <p class="h5 mb-0">★ {{ doctor.get_average_rating|floatformat:1 }}/5</p>
+                    </div>
+                    <div class="stat-item">
+                        <small class="text-muted">Total Appointments</small>
+                        <p class="h5 mb-0">{{ doctor.get_total_appointments }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5>Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'set_availability' %}" class="btn btn-sm btn-outline-primary w-100 mb-2">Set Availability</a>
+                    <a href="{% url 'doctor_dashboard' %}" class="btn btn-sm btn-outline-secondary w-100">Go to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 mb-3">Search Doctors</h1>
+            <form method="get" class="card shadow-sm p-4 bg-light border-0">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Search by Name/Specialty</label>
+                        <input type="text" name="search" class="form-control" placeholder="Doctor name or specialty" value="{{ request.GET.search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Specialization</label>
+                        <select name="specialization" class="form-control">
+                            <option value="">All Specializations</option>
+                            {% for spec in specializations %}
+                                <option value="{{ spec }}" {% if spec == current_specialization %}selected{% endif %}>{{ spec }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Min Fee</label>
+                        <input type="number" name="min_fee" class="form-control" placeholder="0" value="{{ request.GET.min_fee }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Max Fee</label>
+                        <input type="number" name="max_fee" class="form-control" placeholder="1000" value="{{ request.GET.max_fee }}">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for doctor in doctors %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow h-100 doctor-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">Dr. {{ doctor.user.get_full_name }}</h5>
+                        <span class="badge bg-primary">
+                            <i class="star">★ {{ doctor.get_average_rating|floatformat:1 }}</i>
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-2">{{ doctor.specialization }}</p>
+                    <p class="card-text small" style="min-height: 60px;">{{ doctor.bio|truncatewords:20 }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                        <div>
+                            <p class="mb-0"><small class="text-muted">Consultation Fee</small></p>
+                            <p class="mb-0 fw-bold">Rs. {{ doctor.consultation_fee }}</p>
+                        </div>
+                        <div>
+                            <p class="mb-0"><small class="text-muted">Experience</small></p>
+                            <p class="mb-0 fw-bold">{{ doctor.experience_years }}+ yrs</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'doctor_detail' doctor.user_id %}" class="btn btn-sm btn-primary mt-3 w-100">View Profile</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No doctors found matching your criteria.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .doctor-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #e5e7eb;
+    }
+    .doctor-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}

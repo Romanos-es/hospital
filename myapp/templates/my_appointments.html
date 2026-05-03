@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2">My Appointments</h1>
+            {% if user.is_doctor %}
+                <a href="{% url 'doctor_dashboard' %}" class="btn btn-primary">Doctor Dashboard</a>
+            {% else %}
+                <a href="{% url 'book_appointment' %}" class="btn btn-success">Book New Appointment</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <form method="get" class="d-flex gap-2">
+                <select name="status" class="form-select" style="max-width: 200px;">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if value == request.GET.status %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+        </div>
+    </div>
+
+    {% if appointments %}
+        {% for appointment in appointments %}
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        {% if user.is_doctor %}
+                            <h5 class="mb-1">{{ appointment.patient.user.get_full_name }}</h5>
+                            <p class="text-muted mb-2">Patient</p>
+                        {% else %}
+                            <h5 class="mb-1">Dr. {{ appointment.doctor.user.get_full_name }}</h5>
+                            <p class="text-muted mb-2">{{ appointment.doctor.specialization }}</p>
+                        {% endif %}
+                        <p class="mb-1"><i class="icon">📅</i> {{ appointment.appointment_date|date:"M d, Y \a\t g:i A" }}</p>
+                        <p class="mb-0"><i class="icon">💬</i> {{ appointment.reason|truncatewords:15 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <span class="badge 
+                            {% if appointment.status == 'pending' %}bg-warning
+                            {% elif appointment.status == 'confirmed' %}bg-info
+                            {% elif appointment.status == 'completed' %}bg-success
+                            {% elif appointment.status == 'cancelled' %}bg-danger
+                            {% endif %}"
+                        >{{ appointment.get_status_display }}</span>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        {% if user.is_doctor %}
+                            {% if appointment.status == 'pending' %}
+                                <a href="{% url 'confirm_appointment' appointment.id %}" class="btn btn-sm btn-success">Confirm</a>
+                            {% elif appointment.status == 'confirmed' %}
+                                <a href="{% url 'write_prescription' appointment.id %}" class="btn btn-sm btn-primary">Write Prescription</a>
+                            {% elif appointment.status == 'completed' %}
+                                {% if appointment.prescription %}
+                                    <button class="btn btn-sm btn-outline-primary" disabled>✓ Completed</button>
+                                {% else %}
+                                    <a href="{% url 'write_prescription' appointment.id %}" class="btn btn-sm btn-primary">Write Prescription</a>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                            {% if appointment.status == 'completed' and not appointment.rating %}
+                                <a href="{% url 'rate_doctor' appointment.id %}" class="btn btn-sm btn-warning">Rate Doctor</a>
+                            {% elif appointment.status == 'completed' and appointment.prescription %}
+                                <a href="{% url 'download_prescription' appointment.id %}" class="btn btn-sm btn-primary">Download Rx</a>
+                            {% endif %}
+                            {% if appointment.status != 'cancelled' and appointment.status != 'completed' %}
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'reschedule_appointment' appointment.id %}" class="btn btn-outline-secondary">Reschedule</a>
+                                    <a href="{% url 'cancel_appointment' appointment.id %}" class="btn btn-outline-danger">Cancel</a>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">No appointments found. {% if not user.is_doctor %}<a href="{% url 'book_appointment' %}">Book your first appointment</a>{% endif %}</div>
+    {% endif %}
+</div>
+{% endblock %}

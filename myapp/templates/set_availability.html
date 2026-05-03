@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="h2 mb-4">Set Your Availability</h1>
+
+            {% if availability %}
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5>Current Schedule</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for slot in availability %}
+                                <tr>
+                                    <td><strong>{{ slot.get_day_display }}</strong></td>
+                                    <td>{{ slot.start_time|time:"g:i A" }}</td>
+                                    <td>{{ slot.end_time|time:"g:i A" }}</td>
+                                    <td>
+                                        <button class="btn btn-xs btn-outline-danger" disabled>Remove</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">No availability slots set yet. Add your first slot below.</div>
+            {% endif %}
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5>Add Availability Slot</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Day of Week</label>
+                                {{ form.day }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Start Time</label>
+                                {{ form.start_time }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">End Time</label>
+                                {{ form.end_time }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Add Slot</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5>Schedule Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="small">
+                        <li>Set your availability for each day you're available</li>
+                        <li>Use 24-hour format (09:00, 17:00)</li>
+                        <li>Patients can only book within these hours</li>
+                        <li>You can add multiple slots per day</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
